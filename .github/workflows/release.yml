@@ -1,0 +1,44 @@
+name: Release
+
+# Continuous delivery: pushing a tag like v1.0.0 builds the Android APK and AAB
+# and attaches them to a GitHub Release. No store upload, nothing paid.
+# Without android/key.properties the build is signed with the debug key:
+# fine for testing, not accepted by Google Play. The notes say so.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - name: Name the files
+        run: |
+          mkdir dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/malaab-${GITHUB_REF_NAME}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/malaab-${GITHUB_REF_NAME}.aab"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Malaab $GITHUB_REF_NAME" \
+            --notes "Debug-signed test build. Not store-ready: sample data, Tap sandbox payments, no Play-acceptable signing key. See docs/RELEASE.md."
