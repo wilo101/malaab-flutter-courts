@@ -1,0 +1,8 @@
+{
+  "name": "malaab-payment-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Creates Tap charges for the Malaab app so the secret key never ships in the app.",
+  "scripts": { "start": "node index.js", "test": "node --test \"test/*.test.js\"" },
+  "engines": { "node": ">=20" }
+}
