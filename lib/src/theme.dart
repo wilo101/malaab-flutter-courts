@@ -70,6 +70,7 @@ ThemeData buildTheme() {
       labelStyle: const TextStyle(
         fontFamily: 'Tajawal',
         fontWeight: FontWeight.w500,
+        color: kInk,
       ),
     ),
     cardTheme: CardThemeData(

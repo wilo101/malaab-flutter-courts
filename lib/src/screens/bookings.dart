@@ -116,8 +116,9 @@ class _BookingCard extends StatelessWidget {
         ],
       ),
     );
-    if (yes == true)
+    if (yes == true) {
       await state.update(booking.id, status: BookingStatus.cancelled);
+    }
   }
 
   @override
