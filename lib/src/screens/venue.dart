@@ -63,7 +63,12 @@ class _VenueScreenState extends State<VenueScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          VenueArt(sport: v.sport, height: 150),
+          VenueArt(
+            sport: v.sport,
+            photo: v.photo,
+            label: s.sportName(v.sport),
+            height: 170,
+          ),
           const SizedBox(height: 16),
           Row(
             children: [

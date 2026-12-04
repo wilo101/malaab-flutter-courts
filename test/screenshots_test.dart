@@ -21,6 +21,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final _now = DateTime(2026, 12, 10, 10);
 final _on = Platform.environment['SCREENSHOTS'] == '1';
+// Logical size and pixel ratio. Defaults give the README images. For stores:
+// App Store 6.5in: W=428 H=926 R=3 (1284x2778). Google Play phone: W=360 H=640 R=3 (1080x1920).
+final _w = double.parse(Platform.environment['SHOT_W'] ?? '390');
+final _h = double.parse(Platform.environment['SHOT_H'] ?? '844');
+final _r = double.parse(Platform.environment['SHOT_R'] ?? '2');
+final _out = Platform.environment['SHOT_OUT'] ?? 'docs/screenshots';
 
 class _SandboxFake implements PaymentGateway {
   @override
@@ -53,17 +59,16 @@ final _key = GlobalKey();
 Future<void> _shot(WidgetTester tester, String name) async {
   await tester.pump(const Duration(milliseconds: 300));
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(_key));
-  final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2));
+  final image = await tester.runAsync(() => boundary.toImage(pixelRatio: _r));
   final data = await tester.runAsync(
     () => image!.toByteData(format: ui.ImageByteFormat.png),
   );
-  Directory('docs/screenshots').createSync(recursive: true);
-  File('docs/screenshots/$name.png')
-      .writeAsBytesSync(data!.buffer.asUint8List());
+  Directory(_out).createSync(recursive: true);
+  File('$_out/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
 }
 
 Future<void> _pump(WidgetTester tester, AppState s, PaymentGateway g) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = Size(_w, _h);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -71,6 +76,9 @@ Future<void> _pump(WidgetTester tester, AppState s, PaymentGateway g) async {
       key: _key,
       child: MalaabApp(state: s, gateway: g, clock: () => _now),
     ),
+  );
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 500)),
   );
   await tester.pumpAndSettle();
 }
@@ -86,6 +94,16 @@ void main() {
     ]);
     await _font('MaterialIcons', [Platform.environment['MATERIAL_ICONS']!]);
   });
+
+  // Warm up the image cache so the first rendered screen already has photos.
+  testWidgets('warm up', (tester) async {
+    SharedPreferences.setMockInitialValues({'locale': 'en'});
+    await _pump(tester, await AppState.load(), _SandboxFake());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 1)),
+    );
+    await tester.pump();
+  }, skip: !_on);
 
   for (final lang in ['ar', 'en']) {
     testWidgets('screens in $lang', (tester) async {

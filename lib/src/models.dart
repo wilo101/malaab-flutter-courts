@@ -14,6 +14,7 @@ class Venue {
     required this.courts,
     required this.amenities,
     required this.rating,
+    required this.photo,
   });
 
   final String id;
@@ -32,6 +33,9 @@ class Venue {
   final int courts;
   final List<Amenity> amenities;
   final double rating;
+
+  /// Bundled photo asset. Illustrative only: see CREDITS.md.
+  final String photo;
 }
 
 enum Amenity { parking, lights, showers, cafe, rental, indoor }

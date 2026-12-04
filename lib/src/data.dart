@@ -16,6 +16,7 @@ const venues = <Venue>[
     courts: 4,
     amenities: [Amenity.parking, Amenity.lights, Amenity.rental, Amenity.cafe],
     rating: 4.7,
+    photo: 'assets/images/padel1.jpg',
   ),
   Venue(
     id: 'v2',
@@ -30,6 +31,7 @@ const venues = <Venue>[
     courts: 2,
     amenities: [Amenity.indoor, Amenity.showers, Amenity.rental],
     rating: 4.5,
+    photo: 'assets/images/padel2.jpg',
   ),
   Venue(
     id: 'v3',
@@ -44,6 +46,7 @@ const venues = <Venue>[
     courts: 3,
     amenities: [Amenity.parking, Amenity.lights, Amenity.showers, Amenity.cafe],
     rating: 4.6,
+    photo: 'assets/images/football2.jpg',
   ),
   Venue(
     id: 'v4',
@@ -58,6 +61,7 @@ const venues = <Venue>[
     courts: 2,
     amenities: [Amenity.lights, Amenity.parking],
     rating: 4.3,
+    photo: 'assets/images/football1.jpg',
   ),
   Venue(
     id: 'v5',
@@ -72,6 +76,7 @@ const venues = <Venue>[
     courts: 3,
     amenities: [Amenity.lights, Amenity.cafe, Amenity.parking],
     rating: 4.4,
+    photo: 'assets/images/padel2.jpg',
   ),
 ];
 

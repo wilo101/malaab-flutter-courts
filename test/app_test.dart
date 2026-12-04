@@ -97,7 +97,7 @@ void main() {
     await _open(tester, await _state('en'), LocalGateway(delay: Duration.zero));
     expect(find.text('Nile Padel Club'), findsOneWidget);
     expect(find.text('Fifth Settlement Arena'), findsOneWidget);
-    await tester.tap(find.text('Football'));
+    await tester.tap(find.text('Football').first);
     await tester.pumpAndSettle();
     expect(find.text('Nile Padel Club'), findsNothing);
     expect(find.text('Fifth Settlement Arena'), findsOneWidget);

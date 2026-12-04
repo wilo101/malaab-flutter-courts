@@ -131,7 +131,12 @@ class VenueCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                VenueArt(sport: venue.sport),
+                VenueArt(
+                  sport: venue.sport,
+                  photo: venue.photo,
+                  label: s.sportName(venue.sport),
+                  height: 140,
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
                   child: Row(

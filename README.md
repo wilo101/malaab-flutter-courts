@@ -23,6 +23,9 @@ Rendered from the app's real widgets by `test/screenshots_test.dart` (Flutter te
 - **Sample data:** venues, prices and availability are made up. There is no venue backend, no accounts and no push notifications.
 - **Local test mode:** without a payment server configured, the app charges nothing and confirms bookings locally. It says so on screen.
 
+## Credits
+Photos are free-licence illustrations from Wikimedia Commons (not of these made-up venues). Authors and licences: [CREDITS.md](CREDITS.md).
+
 ## Run it
 ```
 flutter pub get

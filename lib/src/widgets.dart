@@ -15,58 +15,79 @@ IconData amenityIcon(Amenity a) => switch (a) {
   Amenity.indoor => Icons.roofing,
 };
 
-/// Venue artwork without photos: a gradient with the sport icon. Real venue
-/// photos would need licensing, so none are used.
+/// Venue photo with a green wash and the sport badge. The photos are free-licence
+/// illustrations, not pictures of these (made-up) venues: see CREDITS.md.
 class VenueArt extends StatelessWidget {
   const VenueArt({
     super.key,
     required this.sport,
+    required this.photo,
+    required this.label,
     this.height = 120,
     this.radius = 20,
   });
   final Sport sport;
+  final String photo;
+  final String label;
   final double height;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final padel = sport == Sport.padel;
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: padel
-              ? const [Color(0xFF0B3D2E), Color(0xFF1F7A5A)]
-              : const [Color(0xFF14532D), Color(0xFF4D9F3B)],
-        ),
-      ),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            end: -10,
-            bottom: -18,
-            child: Icon(
-              sportIcon(sport),
-              size: height * 1.15,
-              color: Colors.white.withValues(alpha: 0.12),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              photo,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const ColoredBox(color: kDeep),
             ),
-          ),
-          PositionedDirectional(
-            start: 16,
-            top: 16,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                color: kLime,
-                shape: BoxShape.circle,
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x33000000), Color(0x99061F17)],
+                ),
               ),
-              child: Icon(sportIcon(sport), color: kInk, size: 22),
             ),
-          ),
-        ],
+            PositionedDirectional(
+              start: 12,
+              top: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: kLime,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(sportIcon(sport), color: kInk, size: 18),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        color: kInk,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
