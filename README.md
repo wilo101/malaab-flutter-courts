@@ -4,6 +4,14 @@
 
 A Flutter app for booking padel and football courts: browse venues, pick a day and a one-hour slot, pay a 30% deposit. Arabic (RTL) is the default language, English is one tap away.
 
+## Screenshots
+Rendered from the app's real widgets by `test/screenshots_test.dart` (Flutter test renderer with the bundled fonts), not from a device. Arabic RTL first, then English.
+
+| Home | Slots | Checkout | Waiting |
+|---|---|---|---|
+| ![](docs/screenshots/ar-1-home.png) | ![](docs/screenshots/ar-2-venue-slots.png) | ![](docs/screenshots/ar-3-checkout.png) | ![](docs/screenshots/ar-4-waiting-for-payment.png) |
+| ![](docs/screenshots/en-1-home.png) | ![](docs/screenshots/en-2-venue-slots.png) | ![](docs/screenshots/en-3-checkout.png) | ![](docs/screenshots/en-4-waiting-for-payment.png) |
+
 ## What is real and what is not
 - **Real:** the Flutter app (iOS and Android projects), slot logic, deposit maths, bookings stored on the device, Arabic RTL, and a Tap Payments integration through a small Node server that holds the secret key.
 - **Sandbox only:** payments run against Tap's **test** API. No real money moves. The app says so on the checkout and settings screens.

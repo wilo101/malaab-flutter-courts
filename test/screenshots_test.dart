@@ -1,0 +1,123 @@
+// Renders the real screens with the bundled fonts into docs/screenshots.
+// Skipped in normal runs. Regenerate with:
+//   SCREENSHOTS=1 MATERIAL_ICONS=/path/to/MaterialIcons-Regular.otf flutter test test/screenshots_test.dart
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:malaab/src/app.dart';
+import 'package:malaab/src/availability.dart';
+import 'package:malaab/src/data.dart';
+import 'package:malaab/src/payment.dart';
+import 'package:malaab/src/state.dart';
+import 'package:malaab/src/l10n.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton, ListView;
+import 'package:shared_preferences/shared_preferences.dart';
+
+final _now = DateTime(2026, 12, 10, 10);
+final _on = Platform.environment['SCREENSHOTS'] == '1';
+
+class _SandboxFake implements PaymentGateway {
+  @override
+  String get mode => 'tap-sandbox';
+  @override
+  bool get isSandbox => true;
+  @override
+  Future<PaymentSession> start({
+    required int amountMinor,
+    required String idempotencyKey,
+    required String customerName,
+  }) async =>
+      const PaymentSession(id: 'chg_demo', result: PaymentResult.initiated);
+  @override
+  Future<PaymentResult> check(String paymentId) async =>
+      PaymentResult.initiated;
+}
+
+Future<void> _font(String family, List<String> paths) async {
+  final l = FontLoader(family);
+  for (final p in paths) {
+    final b = File(p).readAsBytesSync();
+    l.addFont(Future.value(ByteData.view(Uint8List.fromList(b).buffer)));
+  }
+  await l.load();
+}
+
+final _key = GlobalKey();
+
+Future<void> _shot(WidgetTester tester, String name) async {
+  await tester.pump(const Duration(milliseconds: 300));
+  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(_key));
+  final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2));
+  final data = await tester.runAsync(
+    () => image!.toByteData(format: ui.ImageByteFormat.png),
+  );
+  Directory('docs/screenshots').createSync(recursive: true);
+  File('docs/screenshots/$name.png')
+      .writeAsBytesSync(data!.buffer.asUint8List());
+}
+
+Future<void> _pump(WidgetTester tester, AppState s, PaymentGateway g) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _key,
+      child: MalaabApp(state: s, gateway: g, clock: () => _now),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting();
+    if (!_on) return;
+    await _font('Tajawal', [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+    ]);
+    await _font('MaterialIcons', [Platform.environment['MATERIAL_ICONS']!]);
+  });
+
+  for (final lang in ['ar', 'en']) {
+    testWidgets('screens in $lang', (tester) async {
+      SharedPreferences.setMockInitialValues({'locale': lang});
+      final state = await AppState.load();
+      await _pump(tester, state, _SandboxFake());
+      await _shot(tester, '$lang-1-home');
+
+      await tester.tap(
+        find.text(lang == 'ar' ? 'نادي النيل للبادل' : 'Nile Padel Club'),
+      );
+      await tester.pumpAndSettle();
+      final v = venueById('v1');
+      final free = slotsFor(
+        v,
+        dayOnly(_now),
+      ).firstWhere((t) => slotState(v, t, const [], _now) == SlotState.free);
+      final label = S(Locale(lang)).time(free);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -330));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      await _shot(tester, '$lang-2-venue-slots');
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      await _shot(tester, '$lang-3-checkout');
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle(const Duration(milliseconds: 200));
+      await _shot(tester, '$lang-4-waiting-for-payment');
+    }, skip: !_on);
+  }
+}
