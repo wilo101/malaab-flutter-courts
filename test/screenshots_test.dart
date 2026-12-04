@@ -15,6 +15,7 @@ import 'package:malaab/src/data.dart';
 import 'package:malaab/src/payment.dart';
 import 'package:malaab/src/state.dart';
 import 'package:malaab/src/l10n.dart';
+import 'package:malaab/src/models.dart';
 import 'package:material_ui/material_ui.dart' show FilledButton, ListView;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,6 +119,33 @@ void main() {
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle(const Duration(milliseconds: 200));
       await _shot(tester, '$lang-4-waiting-for-payment');
+    }, skip: !_on);
+  }
+
+  for (final lang in ['ar', 'en']) {
+    testWidgets('bookings and settings in $lang', (tester) async {
+      SharedPreferences.setMockInitialValues({'locale': lang});
+      final state = await AppState.load();
+      await state.add(
+        Booking(
+          id: 'bk1',
+          venueId: 'v3',
+          start: DateTime(2026, 12, 11, 20),
+          hours: 1,
+          totalMinor: 70000,
+          depositMinor: 21000,
+          status: BookingStatus.confirmed,
+          paymentMode: 'tap-sandbox',
+          createdAt: _now,
+        ),
+      );
+      await _pump(tester, state, _SandboxFake());
+      await tester.tap(find.text(lang == 'ar' ? 'حجوزاتي' : 'My bookings'));
+      await tester.pumpAndSettle();
+      await _shot(tester, '$lang-5-bookings');
+      await tester.tap(find.text(lang == 'ar' ? 'الإعدادات' : 'Settings'));
+      await tester.pumpAndSettle();
+      await _shot(tester, '$lang-6-settings');
     }, skip: !_on);
   }
 }

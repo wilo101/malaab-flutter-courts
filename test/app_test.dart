@@ -76,6 +76,18 @@ Future<void> _bookFirstSlot(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('settings keeps the sandbox disclosure', (tester) async {
+    await _open(
+      tester,
+      await _state('en'),
+      _FakeTap([PaymentResult.initiated]),
+    );
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sandbox test payment'), findsOneWidget);
+    expect(find.textContaining('No real money moves'), findsOneWidget);
+  });
+
   setUpAll(() async {
     await initializeDateFormatting();
   });
@@ -145,8 +157,7 @@ void main() {
     final gw = _FakeTap([PaymentResult.initiated, PaymentResult.captured]);
     await _open(tester, state, gw);
     await _bookFirstSlot(tester);
-    expect(find.text('Sandbox test payment'), findsOneWidget);
-    expect(find.textContaining('No real money moves'), findsOneWidget);
+    expect(find.text('Sandbox test payment'), findsNothing);
     await tester.tap(find.textContaining('Pay deposit'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Waiting for payment'), findsOneWidget);

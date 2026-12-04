@@ -208,7 +208,8 @@ class S {
   String day(DateTime d) => DateFormat('EEE d MMM', code).format(d);
   String longDay(DateTime d) => DateFormat('EEEE d MMMM', code).format(d);
   String time(DateTime d) => DateFormat('h:mm a', code).format(d);
-  String range(DateTime a, DateTime b) => '${time(a)} - ${time(b)}';
+  String range(DateTime a, DateTime b) =>
+      isAr ? '${time(a)} إلى ${time(b)}' : '${time(a)} - ${time(b)}';
 
   String venueName(Venue v) => isAr ? v.nameAr : v.name;
   String venueArea(Venue v) => isAr ? v.areaAr : v.area;

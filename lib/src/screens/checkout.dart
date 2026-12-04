@@ -158,9 +158,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          gateway.isSandbox
-              ? InfoBanner(title: s.t('sandboxTitle'), body: s.t('sandboxBody'))
-              : InfoBanner(title: s.t('localTitle'), body: s.t('localBody')),
+          if (!gateway.isSandbox)
+            InfoBanner(title: s.t('localTitle'), body: s.t('localBody')),
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(

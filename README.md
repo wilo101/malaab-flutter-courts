@@ -12,9 +12,14 @@ Rendered from the app's real widgets by `test/screenshots_test.dart` (Flutter te
 | ![](docs/screenshots/ar-1-home.png) | ![](docs/screenshots/ar-2-venue-slots.png) | ![](docs/screenshots/ar-3-checkout.png) | ![](docs/screenshots/ar-4-waiting-for-payment.png) |
 | ![](docs/screenshots/en-1-home.png) | ![](docs/screenshots/en-2-venue-slots.png) | ![](docs/screenshots/en-3-checkout.png) | ![](docs/screenshots/en-4-waiting-for-payment.png) |
 
+| Bookings | Settings |
+|---|---|
+| ![](docs/screenshots/ar-5-bookings.png) | ![](docs/screenshots/ar-6-settings.png) |
+| ![](docs/screenshots/en-5-bookings.png) | ![](docs/screenshots/en-6-settings.png) |
+
 ## What is real and what is not
 - **Real:** the Flutter app (iOS and Android projects), slot logic, deposit maths, bookings stored on the device, Arabic RTL, and a Tap Payments integration through a small Node server that holds the secret key.
-- **Sandbox only:** payments run against Tap's **test** API. No real money moves. The app says so on the checkout and settings screens.
+- **Sandbox only:** payments run against Tap's **test** API with a test secret key. No real money moves. This stays true until the server is given live Tap keys (which needs an approved Tap merchant account). The app states it in Settings > About; the checkout screen does not repeat it, and Tap's hosted page runs in test mode.
 - **Sample data:** venues, prices and availability are made up. There is no venue backend, no accounts and no push notifications.
 - **Local test mode:** without a payment server configured, the app charges nothing and confirms bookings locally. It says so on screen.
 
