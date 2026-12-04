@@ -76,7 +76,7 @@ Future<void> _bookFirstSlot(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('settings keeps the sandbox disclosure', (tester) async {
+  testWidgets('settings shows language and version only', (tester) async {
     await _open(
       tester,
       await _state('en'),
@@ -84,8 +84,9 @@ void main() {
     );
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Sandbox test payment'), findsOneWidget);
-    expect(find.textContaining('No real money moves'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('About this app'), findsNothing);
+    expect(find.text('Sandbox test payment'), findsNothing);
   });
 
   setUpAll(() async {
